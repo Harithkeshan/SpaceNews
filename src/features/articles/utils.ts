@@ -1,0 +1,41 @@
+import type {Article} from './types';
+
+export const PAGE_SIZE = 10;
+
+// "5 min ago", "2h ago", "3d ago", or a short date for older items.
+export function timeAgo(iso: string, now: Date = new Date()): string {
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) {
+    return '';
+  }
+  const seconds = Math.max(0, Math.floor((now.getTime() - then) / 1000));
+  if (seconds < 60) {
+    return 'just now';
+  }
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) {
+    return `${minutes} min ago`;
+  }
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    return `${hours}h ago`;
+  }
+  const days = Math.floor(hours / 24);
+  if (days < 7) {
+    return `${days}d ago`;
+  }
+  return new Date(iso).toDateString().slice(4);
+}
+
+// Appends a new page without ever repeating an id that is already in the list.
+export function mergeUnique(existing: Article[], incoming: Article[]): Article[] {
+  const seen = new Set(existing.map(a => a.id));
+  const fresh = incoming.filter(a => {
+    if (seen.has(a.id)) {
+      return false;
+    }
+    seen.add(a.id);
+    return true;
+  });
+  return [...existing, ...fresh];
+}
