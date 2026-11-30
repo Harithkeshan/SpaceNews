@@ -1,0 +1,49 @@
+import React from 'react';
+import {FlatList, StyleSheet, Text} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {useNavigation} from '@react-navigation/native';
+import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {useAppDispatch, useAppSelector} from '../../../app/hooks';
+import {toggleFavourite} from '../favouritesSlice';
+import {ArticleCard} from '../../articles/components/ArticleCard';
+import {EmptyState} from '../../../shared/components/StateViews';
+import {colors, spacing, typography} from '../../../shared/theme';
+import type {RootStackParamList} from '../../../navigation/types';
+
+export function FavouritesScreen() {
+  const dispatch = useAppDispatch();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const items = useAppSelector(s => Object.values(s.favourites.items));
+
+  return (
+    <SafeAreaView style={styles.screen} edges={['top']}>
+      <FlatList
+        data={items}
+        keyExtractor={i => `${i.type}:${i.id}`}
+        contentContainerStyle={styles.pad}
+        ListHeaderComponent={<Text style={styles.title}>Favourites</Text>}
+        ListEmptyComponent={
+          <EmptyState
+            title="No stars saved yet"
+            message="Tap the heart on any story to keep it here."
+          />
+        }
+        renderItem={({item}) => (
+          <ArticleCard
+            item={item}
+            isFavourite
+            onPress={() => navigation.navigate('Details', {type: item.type, id: item.id})}
+            onToggleFavourite={() => dispatch(toggleFavourite(item))}
+          />
+        )}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {flex: 1, backgroundColor: colors.background},
+  pad: {padding: spacing.lg},
+  title: {...typography.title, color: colors.textPrimary, marginBottom: spacing.lg},
+});
