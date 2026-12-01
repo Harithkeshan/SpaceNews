@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   sub: {...typography.body, color: colors.textSecondary},
   chips: {flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg},
   chip: {
-    minHeight: sizes.minTouch - 4,
+    minHeight: sizes.minTouch,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceAlt,
