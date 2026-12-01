@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect} from 'react';
 import {KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {Controller, useForm} from 'react-hook-form';
@@ -25,7 +25,6 @@ const FIELDS: {name: keyof RegisterForm; label: string; secure?: boolean}[] = [
 export function RegisterScreen({navigation}: Props) {
   const dispatch = useAppDispatch();
   const {loading, error} = useAppSelector(s => s.auth);
-  const [done, setDone] = useState(false);
   const {control, handleSubmit, formState} = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     defaultValues: {firstName: '', username: '', email: '', password: '', confirmPassword: ''},
@@ -38,7 +37,8 @@ export function RegisterScreen({navigation}: Props) {
   const onSubmit = async (v: RegisterForm) => {
     const result = await dispatch(register(v));
     if (register.fulfilled.match(result)) {
-      setDone(true);
+      // Registration is simulated: send the user to the login screen.
+      navigation.navigate('Login', {registered: true});
     }
   };
 
@@ -66,12 +66,6 @@ export function RegisterScreen({navigation}: Props) {
             />
           ))}
           {!!error && <Text style={styles.error}>{error}</Text>}
-          {done && (
-            <Text style={styles.ok}>
-              Account created. DummyJSON does not store new users, so please log in with
-              the demo account (emilys / emilyspass).
-            </Text>
-          )}
           <Button title="Sign up" loading={loading} onPress={handleSubmit(onSubmit)} />
           <Button title="Back to log in" variant="ghost" onPress={() => navigation.navigate('Login')} />
         </ScrollView>
@@ -86,5 +80,4 @@ const styles = StyleSheet.create({
   content: {padding: spacing.xl, flexGrow: 1, justifyContent: 'center'},
   title: {...typography.title, color: colors.textPrimary, marginBottom: spacing.xl},
   error: {...typography.body, color: colors.error, marginBottom: spacing.md},
-  ok: {...typography.body, color: colors.accent, marginBottom: spacing.md},
 });

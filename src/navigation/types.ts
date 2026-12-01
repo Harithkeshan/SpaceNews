@@ -1,7 +1,7 @@
 import type {ContentType} from '../features/articles/types';
 
 export type RootStackParamList = {
-  Login: undefined;
+  Login: {registered?: boolean} | undefined;
   Register: undefined;
   Tabs: undefined;
   Details: {type: ContentType; id: number};

@@ -14,8 +14,9 @@ import type {RootStackParamList} from '../../../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
-export function LoginScreen({navigation}: Props) {
+export function LoginScreen({navigation, route}: Props) {
   const dispatch = useAppDispatch();
+  const justRegistered = !!route.params?.registered;
   const {loading, error} = useAppSelector(s => s.auth);
   const {control, handleSubmit, formState} = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -32,6 +33,12 @@ export function LoginScreen({navigation}: Props) {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={styles.title}>Mission Control</Text>
           <Text style={styles.sub}>Sign in to explore the latest in space.</Text>
+          {justRegistered && (
+            <Text style={styles.notice}>
+              Account created. DummyJSON does not store new users, so please log in
+              with the demo account (emilys / emilyspass).
+            </Text>
+          )}
 
           <Controller
             control={control}
@@ -82,6 +89,7 @@ const styles = StyleSheet.create({
   title: {...typography.title, fontSize: 34, color: colors.textPrimary},
   sub: {...typography.body, color: colors.textSecondary, marginBottom: spacing.xxl},
   error: {...typography.body, color: colors.error, marginBottom: spacing.md},
+  notice: {...typography.body, color: colors.accent, marginBottom: spacing.lg},
   gap: {height: spacing.sm},
   hint: {...typography.caption, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.lg},
 });
