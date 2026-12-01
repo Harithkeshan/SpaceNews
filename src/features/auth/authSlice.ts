@@ -1,5 +1,6 @@
 import {createAsyncThunk, createSlice} from '@reduxjs/toolkit';
 import {loginRequest, registerRequest, Session, User} from './authApi';
+import {loginLocal, registerLocalAccount} from './localAccounts';
 import {clearSession, loadSession, saveSession} from './tokenStorage';
 import type {LoginForm, RegisterForm} from './validation';
 
@@ -30,7 +31,8 @@ export const login = createAsyncThunk<Session, LoginForm, {rejectValue: string}>
   'auth/login',
   async (form, {rejectWithValue}) => {
     try {
-      const session = await loginRequest(form);
+      // Accounts created in the app are checked first, then DummyJSON.
+      const session = (await loginLocal(form)) ?? (await loginRequest(form));
       await saveSession(session);
       return session;
     } catch (e) {
@@ -43,7 +45,10 @@ export const register = createAsyncThunk<void, RegisterForm, {rejectValue: strin
   'auth/register',
   async (form, {rejectWithValue}) => {
     try {
-      await registerRequest(form);
+      await registerLocalAccount(form);
+      // The brief's simulated sign-up call. DummyJSON does not keep the user,
+      // so a failure here is ignored: the local account is what counts.
+      registerRequest(form).catch(() => undefined);
     } catch (e) {
       return rejectWithValue(messageOf(e));
     }

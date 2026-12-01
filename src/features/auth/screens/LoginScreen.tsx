@@ -35,8 +35,7 @@ export function LoginScreen({navigation, route}: Props) {
           <Text style={styles.sub}>Sign in to explore the latest in space.</Text>
           {justRegistered && (
             <Text style={styles.notice}>
-              Account created. DummyJSON does not store new users, so please log in
-              with the demo account (emilys / emilyspass).
+              Account created. Log in with your new username and password.
             </Text>
           )}
 

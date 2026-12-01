@@ -6,7 +6,13 @@ export type User = {
   id: number;
   username: string;
   firstName: string;
+  lastName?: string;
+  email?: string;
   image?: string;
+  // ISO date; only known for accounts created in the app.
+  createdAt?: string;
+  // 'demo' = DummyJSON user, 'local' = account created on this device.
+  source?: 'demo' | 'local';
 };
 
 export type Session = {token: string; user: User};
@@ -30,6 +36,8 @@ export async function loginRequest(form: LoginForm): Promise<Session> {
     id: number;
     username: string;
     firstName: string;
+    lastName?: string;
+    email?: string;
     image?: string;
   }>('/auth/login', {
     username: form.username,
@@ -42,7 +50,10 @@ export async function loginRequest(form: LoginForm): Promise<Session> {
       id: data.id,
       username: data.username,
       firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
       image: data.image,
+      source: 'demo',
     },
   };
 }
