@@ -1,5 +1,5 @@
 import React, {useEffect} from 'react';
-import {KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text} from 'react-native';
+import {KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {Controller, useForm} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
@@ -8,6 +8,8 @@ import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {clearError, register} from '../authSlice';
 import {RegisterForm, registerSchema} from '../validation';
 import {Button} from '../../../shared/components/Button';
+import {Logo} from '../../../shared/components/Logo';
+import {Starfield} from '../../../shared/components/Starfield';
 import {TextField} from '../../../shared/components/TextField';
 import {colors, spacing, typography} from '../../../shared/theme';
 import type {RootStackParamList} from '../../../navigation/types';
@@ -44,8 +46,12 @@ export function RegisterScreen({navigation}: Props) {
 
   return (
     <SafeAreaView style={styles.screen}>
+      <Starfield />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <View style={styles.logo}>
+            <Logo size={72} />
+          </View>
           <Text style={styles.title}>Join the crew</Text>
           {FIELDS.map(f => (
             <Controller
@@ -78,6 +84,7 @@ const styles = StyleSheet.create({
   flex: {flex: 1},
   screen: {flex: 1, backgroundColor: colors.background},
   content: {padding: spacing.xl, flexGrow: 1, justifyContent: 'center'},
+  logo: {alignItems: 'center', marginBottom: spacing.md},
   title: {...typography.title, color: colors.textPrimary, marginBottom: spacing.xl},
   error: {...typography.body, color: colors.error, marginBottom: spacing.md},
 });
