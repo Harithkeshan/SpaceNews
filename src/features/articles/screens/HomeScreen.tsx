@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {useNavigation} from '@react-navigation/native';
+import {useIsFocused, useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {toggleFavourite} from '../../favourites/favouritesSlice';
@@ -19,6 +19,7 @@ import {HeroCard} from '../components/HeroCard';
 import {LaunchCard} from '../../launches/components/LaunchCard';
 import {CONTENT_TYPES, ContentType, FavouriteItem, favouriteKey} from '../types';
 import {SkeletonCard} from '../../../shared/components/Skeleton';
+import {Starfield} from '../../../shared/components/Starfield';
 import {EmptyState, ErrorView} from '../../../shared/components/StateViews';
 import {colors, radius, sizes, spacing, typography} from '../../../shared/theme';
 import type {RootStackParamList} from '../../../navigation/types';
@@ -27,6 +28,7 @@ export function HomeScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
+  const focused = useIsFocused();
   const user = useAppSelector(s => s.auth.user);
   const favourites = useAppSelector(s => s.favourites.items);
 
@@ -116,6 +118,7 @@ export function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      <Starfield intensity={0.7} paused={!focused} />
       {isLoading && !data ? (
         <View style={styles.pad}>
           {[0, 1, 2, 3, 4].map(i => (

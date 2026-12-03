@@ -1,23 +1,26 @@
 import React from 'react';
 import {FlatList, StyleSheet, Text} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {useNavigation} from '@react-navigation/native';
+import {useIsFocused, useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {toggleFavourite} from '../favouritesSlice';
 import {ArticleCard} from '../../articles/components/ArticleCard';
 import {EmptyState} from '../../../shared/components/StateViews';
+import {Starfield} from '../../../shared/components/Starfield';
 import {colors, spacing, typography} from '../../../shared/theme';
 import type {RootStackParamList} from '../../../navigation/types';
 
 export function FavouritesScreen() {
   const dispatch = useAppDispatch();
+  const focused = useIsFocused();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const items = useAppSelector(s => Object.values(s.favourites.items));
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      <Starfield intensity={0.7} paused={!focused} />
       <FlatList
         data={items}
         keyExtractor={i => `${i.type}:${i.id}`}
