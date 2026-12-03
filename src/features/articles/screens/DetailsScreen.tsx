@@ -1,6 +1,14 @@
-import React from 'react';
-import {Image, Linking, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import React, {useRef} from 'react';
+import {
+  Animated,
+  Linking,
+  Pressable,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {toggleFavourite} from '../../favourites/favouritesSlice';
@@ -9,6 +17,7 @@ import {FavouriteButton} from '../components/FavouriteButton';
 import {favouriteKey} from '../types';
 import {timeAgo} from '../utils';
 import {Button} from '../../../shared/components/Button';
+import {FadeToDark} from '../../../shared/components/FadeToDark';
 import {Icon} from '../../../shared/components/Icon';
 import {ErrorView} from '../../../shared/components/StateViews';
 import {colors, radius, sizes, spacing, typography} from '../../../shared/theme';
@@ -16,10 +25,16 @@ import type {RootStackParamList} from '../../../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Details'>;
 
+const HEADER_HEIGHT = 320;
+// How far the rounded sheet overlaps the bottom of the photo.
+const SHEET_OVERLAP = 28;
+
 // Receives only {type, id} and loads the full item itself.
 export function DetailsScreen({route, navigation}: Props) {
   const {type, id} = route.params;
   const dispatch = useAppDispatch();
+  const insets = useSafeAreaInsets();
+  const scrollY = useRef(new Animated.Value(0)).current;
   const isFav = useAppSelector(s => !!s.favourites.items[favouriteKey(type, id)]);
   const {data, isLoading, isError, refetch} = useGetDetailQuery({type, id});
 
@@ -40,9 +55,83 @@ export function DetailsScreen({route, navigation}: Props) {
     );
   };
 
+  const share = async () => {
+    if (!data) {
+      return;
+    }
+    try {
+      await Share.share({message: `${data.title}\n${data.url}`});
+    } catch {
+      // The user closed the share sheet or sharing is not available.
+    }
+  };
+
+  // The photo scrolls slower than the text, and stretches when pulled down.
+  const photoMotion = {
+    transform: [
+      {
+        translateY: scrollY.interpolate({
+          inputRange: [-HEADER_HEIGHT, 0, HEADER_HEIGHT],
+          outputRange: [-HEADER_HEIGHT / 2, 0, HEADER_HEIGHT * 0.4],
+          extrapolate: 'clamp',
+        }),
+      },
+      {
+        scale: scrollY.interpolate({
+          inputRange: [-HEADER_HEIGHT, 0],
+          outputRange: [2, 1],
+          extrapolateRight: 'clamp',
+        }),
+      },
+    ],
+  };
+
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <View style={styles.topBar}>
+    <View style={styles.screen}>
+      {isLoading ? (
+        <View style={styles.center}>
+          <Text style={styles.muted}>Loading…</Text>
+        </View>
+      ) : isError || !data ? (
+        <View style={[styles.center, {paddingTop: insets.top + sizes.minTouch}]}>
+          <ErrorView onRetry={refetch} />
+        </View>
+      ) : (
+        <>
+          <Animated.Image
+            source={{uri: data.image_url}}
+            style={[styles.photo, photoMotion]}
+          />
+          <Animated.ScrollView
+            scrollEventThrottle={16}
+            onScroll={Animated.event(
+              [{nativeEvent: {contentOffset: {y: scrollY}}}],
+              {useNativeDriver: true},
+            )}
+            contentContainerStyle={styles.scrollContent}>
+            <View style={styles.photoSpace}>
+              <FadeToDark layers={10} strength={0.5} />
+            </View>
+            <View style={styles.sheet}>
+              <View style={styles.meta}>
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{data.news_site}</Text>
+                </View>
+                <Icon name="clock" size={14} color={colors.textSecondary} />
+                <Text style={styles.time}>{timeAgo(data.published_at)}</Text>
+              </View>
+              <Text style={styles.title}>{data.title}</Text>
+              <Text style={styles.summary}>{data.summary}</Text>
+              <Button
+                title="Read full article"
+                onPress={() => Linking.openURL(data.url)}
+              />
+            </View>
+          </Animated.ScrollView>
+        </>
+      )}
+
+      <View style={[styles.topBar, {paddingTop: insets.top + spacing.sm}]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Go back"
@@ -50,42 +139,53 @@ export function DetailsScreen({route, navigation}: Props) {
           style={styles.round}>
           <Icon name="arrow-left" />
         </Pressable>
-        <FavouriteButton active={isFav} onPress={toggle} overlay />
-      </View>
-
-      {isLoading ? (
-        <View style={styles.center}>
-          <Text style={styles.muted}>Loading…</Text>
+        <View style={styles.actions}>
+          {!!data && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Share this story"
+              onPress={share}
+              style={styles.round}>
+              <Icon name="share-2" />
+            </Pressable>
+          )}
+          <FavouriteButton active={isFav} onPress={toggle} overlay />
         </View>
-      ) : isError || !data ? (
-        <ErrorView onRetry={refetch} />
-      ) : (
-        <ScrollView contentContainerStyle={styles.content}>
-          <Image source={{uri: data.image_url}} style={styles.image} />
-          <View style={styles.meta}>
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{data.news_site}</Text>
-            </View>
-            <Icon name="clock" size={14} color={colors.textSecondary} />
-            <Text style={styles.time}>{timeAgo(data.published_at)}</Text>
-          </View>
-          <Text style={styles.title}>{data.title}</Text>
-          <Text style={styles.summary}>{data.summary}</Text>
-          <Button title="Read full article" onPress={() => Linking.openURL(data.url)} />
-        </ScrollView>
-      )}
-    </SafeAreaView>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: {flex: 1, backgroundColor: colors.background},
+  photo: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: HEADER_HEIGHT,
+    backgroundColor: colors.surfaceAlt,
+  },
+  scrollContent: {flexGrow: 1},
+  photoSpace: {height: HEADER_HEIGHT - SHEET_OVERLAP},
+  sheet: {
+    flexGrow: 1,
+    backgroundColor: colors.background,
+    borderTopLeftRadius: radius.card + 12,
+    borderTopRightRadius: radius.card + 12,
+    padding: spacing.xl,
+    gap: spacing.lg,
+  },
   topBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
   },
+  actions: {flexDirection: 'row', gap: spacing.sm},
   round: {
     width: sizes.minTouch,
     height: sizes.minTouch,
@@ -96,13 +196,6 @@ const styles = StyleSheet.create({
   },
   center: {flex: 1, alignItems: 'center', justifyContent: 'center'},
   muted: {...typography.body, color: colors.textSecondary},
-  content: {padding: spacing.lg, gap: spacing.lg},
-  image: {
-    width: '100%',
-    height: 220,
-    borderRadius: radius.card,
-    backgroundColor: colors.surfaceAlt,
-  },
   meta: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
   badge: {
     backgroundColor: colors.accentSoft,

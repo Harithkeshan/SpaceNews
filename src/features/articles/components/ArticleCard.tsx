@@ -1,15 +1,25 @@
 import React from 'react';
-import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
+import {Image, StyleSheet, Text, View} from 'react-native';
 import {FavouriteButton} from './FavouriteButton';
 import {timeAgo} from '../utils';
-import type {FavouriteItem} from '../types';
-import {colors, radius, sizes, spacing, typography} from '../../../shared/theme';
+import {FavouriteItem, favouriteKey} from '../types';
+import {FadeInUp} from '../../../shared/components/FadeInUp';
+import {PressableScale} from '../../../shared/components/PressableScale';
+import {
+  colors,
+  radius,
+  sizes,
+  spacing,
+  typography,
+} from '../../../shared/theme';
 
 type Props = {
   item: FavouriteItem;
   isFavourite: boolean;
   onPress: () => void;
   onToggleFavourite: () => void;
+  /** Position in the list; staggers the entrance animation. */
+  index?: number;
 };
 
 export const ArticleCard = React.memo(function ArticleCardView({
@@ -17,25 +27,32 @@ export const ArticleCard = React.memo(function ArticleCardView({
   isFavourite,
   onPress,
   onToggleFavourite,
+  index,
 }: Props) {
   return (
-    <Pressable onPress={onPress} style={styles.card} testID={`card-${item.id}`}>
-      <Image source={{uri: item.image_url}} style={styles.thumb} />
-      <View style={styles.body}>
-        <Text style={styles.title} numberOfLines={3}>
-          {item.title}
-        </Text>
-        <View style={styles.meta}>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText} numberOfLines={1}>
-              {item.news_site}
-            </Text>
+    <FadeInUp id={favouriteKey(item.type, item.id)} index={index}>
+      <PressableScale
+        onPress={onPress}
+        style={styles.card}
+        testID={`card-${item.id}`}
+      >
+        <Image source={{uri: item.image_url}} style={styles.thumb} />
+        <View style={styles.body}>
+          <Text style={styles.title} numberOfLines={3}>
+            {item.title}
+          </Text>
+          <View style={styles.meta}>
+            <View style={styles.badge}>
+              <Text style={styles.badgeText} numberOfLines={1}>
+                {item.news_site}
+              </Text>
+            </View>
+            <Text style={styles.time}>{timeAgo(item.published_at)}</Text>
           </View>
-          <Text style={styles.time}>{timeAgo(item.published_at)}</Text>
         </View>
-      </View>
-      <FavouriteButton active={isFavourite} onPress={onToggleFavourite} />
-    </Pressable>
+        <FavouriteButton active={isFavourite} onPress={onToggleFavourite} />
+      </PressableScale>
+    </FadeInUp>
   );
 });
 

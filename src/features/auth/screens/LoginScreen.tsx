@@ -8,6 +8,8 @@ import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {clearError, login} from '../authSlice';
 import {LoginForm, loginSchema} from '../validation';
 import {Button} from '../../../shared/components/Button';
+import {Logo} from '../../../shared/components/Logo';
+import {Starfield} from '../../../shared/components/Starfield';
 import {TextField} from '../../../shared/components/TextField';
 import {colors, spacing, typography} from '../../../shared/theme';
 import type {RootStackParamList} from '../../../navigation/types';
@@ -29,8 +31,12 @@ export function LoginScreen({navigation, route}: Props) {
 
   return (
     <SafeAreaView style={styles.screen}>
+      <Starfield />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <View style={styles.logo}>
+            <Logo size={120} float />
+          </View>
           <Text style={styles.title}>Mission Control</Text>
           <Text style={styles.sub}>Sign in to explore the latest in space.</Text>
           {justRegistered && (
@@ -85,6 +91,7 @@ const styles = StyleSheet.create({
   flex: {flex: 1},
   screen: {flex: 1, backgroundColor: colors.background},
   content: {padding: spacing.xl, justifyContent: 'center', flexGrow: 1},
+  logo: {alignItems: 'center', marginBottom: spacing.lg},
   title: {...typography.title, fontSize: 34, color: colors.textPrimary},
   sub: {...typography.body, color: colors.textSecondary, marginBottom: spacing.xxl},
   error: {...typography.body, color: colors.error, marginBottom: spacing.md},

@@ -11,6 +11,8 @@ import {HomeScreen} from '../features/articles/screens/HomeScreen';
 import {DetailsScreen} from '../features/articles/screens/DetailsScreen';
 import {FavouritesScreen} from '../features/favourites/screens/FavouritesScreen';
 import {Icon} from '../shared/components/Icon';
+import {Logo} from '../shared/components/Logo';
+import {Starfield} from '../shared/components/Starfield';
 import {colors} from '../shared/theme';
 import type {RootStackParamList, TabParamList} from './types';
 
@@ -67,7 +69,9 @@ export function RootNavigator() {
   if (status === 'checking') {
     return (
       <View style={styles.splash}>
-        <ActivityIndicator color={colors.accent} />
+        <Starfield />
+        <Logo size={140} float />
+        <ActivityIndicator color={colors.accent} style={styles.spinner} />
       </View>
     );
   }
@@ -92,5 +96,11 @@ export function RootNavigator() {
 }
 
 const styles = StyleSheet.create({
-  splash: {flex: 1, backgroundColor: colors.background, justifyContent: 'center'},
+  splash: {
+    flex: 1,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  spinner: {marginTop: 24},
 });
