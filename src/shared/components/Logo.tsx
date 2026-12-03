@@ -1,14 +1,17 @@
 import React, {useEffect, useRef} from 'react';
 import {Animated, Image, StyleSheet} from 'react-native';
+import {useReduceMotion} from '../hooks/useReduceMotion';
 
 type Props = {size?: number; float?: boolean};
 
-// The SpaceNews planet. With `float`, it drifts up and down very slowly.
+// The SpaceNews planet. With `float`, it drifts up and down very slowly,
+// unless the phone's "reduce motion" setting is on.
 export function Logo({size = 96, float = false}: Props) {
   const drift = useRef(new Animated.Value(0)).current;
+  const reduceMotion = useReduceMotion();
 
   useEffect(() => {
-    if (!float) {
+    if (!float || reduceMotion) {
       return;
     }
     const loop = Animated.loop(
@@ -19,7 +22,7 @@ export function Logo({size = 96, float = false}: Props) {
     );
     loop.start();
     return () => loop.stop();
-  }, [float, drift]);
+  }, [float, reduceMotion, drift]);
 
   return (
     <Animated.View style={{transform: [{translateY: drift}]}}>
