@@ -128,8 +128,9 @@ export function HomeScreen() {
           keyExtractor={i => favouriteKey(i.type, i.id)}
           contentContainerStyle={styles.pad}
           ListHeaderComponent={header}
-          renderItem={({item}) => (
+          renderItem={({item, index}) => (
             <ArticleCard
+              index={index}
               item={item}
               isFavourite={isFav(item)}
               onPress={() => open(item)}
