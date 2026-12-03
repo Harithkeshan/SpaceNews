@@ -16,6 +16,7 @@ import {toggleFavourite} from '../../favourites/favouritesSlice';
 import {useGetListQuery} from '../articlesApi';
 import {ArticleCard} from '../components/ArticleCard';
 import {HeroCard} from '../components/HeroCard';
+import {LaunchCard} from '../../launches/components/LaunchCard';
 import {CONTENT_TYPES, ContentType, FavouriteItem, favouriteKey} from '../types';
 import {SkeletonCard} from '../../../shared/components/Skeleton';
 import {EmptyState, ErrorView} from '../../../shared/components/StateViews';
@@ -86,6 +87,7 @@ export function HomeScreen() {
           <Text style={styles.sub}>What's happening in space</Text>
         </View>
       </View>
+      <LaunchCard />
       <View style={styles.chips}>
         {CONTENT_TYPES.map(c => {
           const active = c.key === type;

@@ -2,6 +2,7 @@ import {configureStore} from '@reduxjs/toolkit';
 import authReducer from '../features/auth/authSlice';
 import favouritesReducer from '../features/favourites/favouritesSlice';
 import {articlesApi} from '../features/articles/articlesApi';
+import {launchesApi} from '../features/launches/launchesApi';
 import {saveFavourites} from '../features/favourites/favouritesStorage';
 
 export const store = configureStore({
@@ -9,8 +10,10 @@ export const store = configureStore({
     auth: authReducer,
     favourites: favouritesReducer,
     [articlesApi.reducerPath]: articlesApi.reducer,
+    [launchesApi.reducerPath]: launchesApi.reducer,
   },
-  middleware: getDefault => getDefault().concat(articlesApi.middleware),
+  middleware: getDefault =>
+    getDefault().concat(articlesApi.middleware, launchesApi.middleware),
 });
 
 // Persist favourites whenever they change (after the first load from disk).
