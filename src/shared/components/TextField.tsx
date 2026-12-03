@@ -1,6 +1,6 @@
 import React from 'react';
 import {StyleSheet, Text, TextInput, TextInputProps, View} from 'react-native';
-import {colors, radius, sizes, spacing, typography} from '../theme';
+import {colors, fonts, radius, sizes, spacing, typography} from '../theme';
 
 type Props = TextInputProps & {label: string; error?: string};
 
@@ -31,6 +31,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     paddingHorizontal: spacing.lg,
     color: colors.textPrimary,
+    fontFamily: fonts.regular,
     fontSize: 16,
   },
   error: {...typography.caption, color: colors.error, marginTop: 6},
