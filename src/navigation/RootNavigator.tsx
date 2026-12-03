@@ -13,7 +13,7 @@ import {FavouritesScreen} from '../features/favourites/screens/FavouritesScreen'
 import {Icon} from '../shared/components/Icon';
 import {Logo} from '../shared/components/Logo';
 import {Starfield} from '../shared/components/Starfield';
-import {colors} from '../shared/theme';
+import {colors, fonts} from '../shared/theme';
 import type {RootStackParamList, TabParamList} from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -53,6 +53,7 @@ function MainTabs() {
         headerShown: false,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textSecondary,
+        tabBarLabelStyle: {fontFamily: fonts.medium},
         tabBarStyle: {backgroundColor: colors.surface, borderTopColor: colors.border},
         tabBarIcon: tabIcons[route.name],
       })}>

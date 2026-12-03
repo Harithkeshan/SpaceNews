@@ -19,13 +19,22 @@ export const radius = {card: 16, input: 12, pill: 999} as const;
 
 export const sizes = {minTouch: 44, thumb: 96, heroHeight: 220} as const;
 
+// Chakra Petch. Each weight is its own file in android/app/src/main/assets/fonts,
+// so a weight is chosen by family name and `fontWeight` is not used.
+export const fonts = {
+  regular: 'ChakraPetch-Regular',
+  medium: 'ChakraPetch-Medium',
+  semibold: 'ChakraPetch-SemiBold',
+  bold: 'ChakraPetch-Bold',
+} as const;
+
 export const typography = {
-  title: {fontSize: 28, fontWeight: '800' as const},
-  heading: {fontSize: 20, fontWeight: '700' as const},
-  cardTitle: {fontSize: 16, fontWeight: '700' as const},
-  body: {fontSize: 15, fontWeight: '400' as const, lineHeight: 22},
-  caption: {fontSize: 12, fontWeight: '500' as const},
+  title: {fontFamily: fonts.bold, fontSize: 28},
+  heading: {fontFamily: fonts.bold, fontSize: 20},
+  cardTitle: {fontFamily: fonts.semibold, fontSize: 16},
+  body: {fontFamily: fonts.regular, fontSize: 15, lineHeight: 22},
+  caption: {fontFamily: fonts.medium, fontSize: 12},
 };
 
-export const theme = {colors, spacing, radius, sizes, typography};
+export const theme = {colors, spacing, radius, sizes, fonts, typography};
 export type Theme = typeof theme;
