@@ -1,6 +1,8 @@
 import React from 'react';
-import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
+import {Image, StyleSheet, Text, View} from 'react-native';
 import {FavouriteButton} from './FavouriteButton';
+import {FadeToDark} from '../../../shared/components/FadeToDark';
+import {PressableScale} from '../../../shared/components/PressableScale';
 import {timeAgo} from '../utils';
 import type {FavouriteItem} from '../types';
 import {colors, radius, sizes, spacing, typography} from '../../../shared/theme';
@@ -16,9 +18,9 @@ type Props = {
 // and the list below starts at item 2, so it never appears twice.
 export function HeroCard({item, isFavourite, onPress, onToggleFavourite}: Props) {
   return (
-    <Pressable onPress={onPress} style={styles.card} testID="hero-card">
+    <PressableScale onPress={onPress} style={styles.card} scaleTo={0.98} testID="hero-card">
       <Image source={{uri: item.image_url}} style={StyleSheet.absoluteFill} />
-      <View style={styles.shade} />
+      <FadeToDark />
       <View style={styles.fav}>
         <FavouriteButton active={isFavourite} onPress={onToggleFavourite} overlay />
       </View>
@@ -30,7 +32,7 @@ export function HeroCard({item, isFavourite, onPress, onToggleFavourite}: Props)
           {item.title}
         </Text>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -43,10 +45,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
     justifyContent: 'flex-end',
   },
-  // Dark layer so white text stays readable on any photo.
-  shade: {...StyleSheet.absoluteFill, backgroundColor: colors.overlay},
   fav: {position: 'absolute', top: spacing.sm, right: spacing.sm},
   text: {padding: spacing.lg, gap: spacing.sm},
   kicker: {...typography.caption, color: colors.accent, letterSpacing: 0.5},
-  title: {...typography.heading, color: colors.textPrimary},
+  title: {...typography.heading, fontSize: 24, lineHeight: 30, color: colors.textPrimary},
 });
