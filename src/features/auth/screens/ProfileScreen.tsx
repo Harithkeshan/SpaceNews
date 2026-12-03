@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import {Image, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {useNavigation} from '@react-navigation/native';
+import {useIsFocused, useNavigation} from '@react-navigation/native';
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {CONTENT_TYPES} from '../../articles/types';
@@ -9,6 +9,7 @@ import {logout} from '../authSlice';
 import {accountLabel, countByType, fullName, initialOf, memberSince} from '../profile';
 import {Button} from '../../../shared/components/Button';
 import {Icon} from '../../../shared/components/Icon';
+import {Starfield} from '../../../shared/components/Starfield';
 import {colors, radius, spacing, typography} from '../../../shared/theme';
 import type {TabParamList} from '../../../navigation/types';
 
@@ -28,6 +29,7 @@ function InfoRow({icon, label, value}: {icon: IconName; label: string; value: st
 
 export function ProfileScreen() {
   const dispatch = useAppDispatch();
+  const focused = useIsFocused();
   const navigation = useNavigation<BottomTabNavigationProp<TabParamList>>();
   const user = useAppSelector(s => s.auth.user);
   const favourites = useAppSelector(s => s.favourites.items);
@@ -42,6 +44,7 @@ export function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      <Starfield intensity={0.7} paused={!focused} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>
           {user.image ? (
