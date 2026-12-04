@@ -14,6 +14,8 @@ export type Article = {
   news_site: string;
   summary: string;
   published_at: string;
+  updated_at?: string;
+  authors?: {name: string}[];
   featured?: boolean;
   launches?: unknown[];
 };

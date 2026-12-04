@@ -1,4 +1,4 @@
-import type {Article} from './types';
+import type {Article, ContentType} from './types';
 
 export const PAGE_SIZE = 10;
 
@@ -44,4 +44,42 @@ export function mergeUnique(existing: Article[], incoming: Article[]): Article[]
 // spaces become single spaces, and missing text becomes an empty string.
 export function cleanSummary(text?: string | null): string {
   return (text ?? '').replace(/\s+/g, ' ').trim();
+}
+
+const TYPE_LABELS: Record<ContentType, string> = {
+  articles: 'Article',
+  blogs: 'Blog',
+  reports: 'Report',
+};
+
+export const typeLabel = (type: ContentType): string => TYPE_LABELS[type];
+
+// "Jane Doe, John Roe". Names that only repeat the news site (many stories are
+// "by NASA" on NASA) are left out, so this is null when there is nothing new.
+export function authorLine(
+  authors: {name: string}[] | undefined,
+  site: string,
+): string | null {
+  const names = Array.from(
+    new Set((authors ?? []).map(a => a.name.trim()).filter(Boolean)),
+  ).filter(name => name.toLowerCase() !== site.trim().toLowerCase());
+  return names.length > 0 ? names.join(', ') : null;
+}
+
+// True when a story was changed at least an hour after it was published.
+export function wasUpdated(published: string, updated?: string): boolean {
+  if (!updated) {
+    return false;
+  }
+  const gap = new Date(updated).getTime() - new Date(published).getTime();
+  return Number.isFinite(gap) && gap >= 60 * 60 * 1000;
+}
+
+// Related stories: everything except the one being read, at most `limit`.
+export function pickRelated<T extends {id: number}>(
+  items: T[],
+  excludeId: number,
+  limit: number,
+): T[] {
+  return items.filter(item => item.id !== excludeId).slice(0, limit);
 }

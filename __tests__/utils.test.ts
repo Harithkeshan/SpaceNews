@@ -1,4 +1,12 @@
-import {cleanSummary, mergeUnique, timeAgo} from '../src/features/articles/utils';
+import {
+  authorLine,
+  cleanSummary,
+  mergeUnique,
+  pickRelated,
+  timeAgo,
+  typeLabel,
+  wasUpdated,
+} from '../src/features/articles/utils';
 import type {Article} from '../src/features/articles/types';
 
 const make = (id: number): Article => ({
@@ -45,5 +53,59 @@ describe('cleanSummary', () => {
     expect(cleanSummary(undefined)).toBe('');
     expect(cleanSummary(null)).toBe('');
     expect(cleanSummary('   \n ')).toBe('');
+  });
+});
+
+describe('typeLabel', () => {
+  it('gives a singular name for each kind of story', () => {
+    expect(typeLabel('articles')).toBe('Article');
+    expect(typeLabel('blogs')).toBe('Blog');
+    expect(typeLabel('reports')).toBe('Report');
+  });
+});
+
+describe('authorLine', () => {
+  it('joins the author names', () => {
+    expect(authorLine([{name: 'Jane Doe'}, {name: 'John Roe'}], 'NASA')).toBe(
+      'Jane Doe, John Roe',
+    );
+  });
+
+  it('leaves out an author that is just the news site', () => {
+    expect(authorLine([{name: 'NASA'}], 'NASA')).toBeNull();
+    expect(authorLine([{name: 'nasa'}, {name: 'Jane Doe'}], 'NASA')).toBe('Jane Doe');
+  });
+
+  it('removes repeats and blanks, and handles missing authors', () => {
+    expect(authorLine([{name: 'Jane'}, {name: ' Jane '}, {name: ''}], 'ESA')).toBe('Jane');
+    expect(authorLine(undefined, 'ESA')).toBeNull();
+    expect(authorLine([], 'ESA')).toBeNull();
+  });
+});
+
+describe('wasUpdated', () => {
+  const published = '2026-12-01T10:00:00Z';
+
+  it('is true when the change came an hour or more later', () => {
+    expect(wasUpdated(published, '2026-12-01T11:00:00Z')).toBe(true);
+    expect(wasUpdated(published, '2026-12-03T10:00:00Z')).toBe(true);
+  });
+
+  it('is false for tiny edits, missing or invalid dates', () => {
+    expect(wasUpdated(published, '2026-12-01T10:30:00Z')).toBe(false);
+    expect(wasUpdated(published, undefined)).toBe(false);
+    expect(wasUpdated(published, 'nope')).toBe(false);
+  });
+});
+
+describe('pickRelated', () => {
+  const items = [{id: 1}, {id: 2}, {id: 3}, {id: 4}, {id: 5}];
+
+  it('leaves out the story being read', () => {
+    expect(pickRelated(items, 2, 10).map(i => i.id)).toEqual([1, 3, 4, 5]);
+  });
+
+  it('keeps at most the limit, in order', () => {
+    expect(pickRelated(items, 1, 3).map(i => i.id)).toEqual([2, 3, 4]);
   });
 });

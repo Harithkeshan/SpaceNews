@@ -35,6 +35,7 @@ export const typography = {
   cardTitle: {fontFamily: fonts.semibold, fontSize: 16},
   body: {fontFamily: fonts.regular, fontSize: 15, lineHeight: 22},
   small: {fontFamily: fonts.regular, fontSize: 13, lineHeight: 18},
+  reading: {fontFamily: fonts.regular, fontSize: 17, lineHeight: 27},
   caption: {fontFamily: fonts.medium, fontSize: 12},
 };
 
