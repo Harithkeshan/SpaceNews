@@ -14,12 +14,15 @@ import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {toggleFavourite} from '../../favourites/favouritesSlice';
 import {useGetDetailQuery} from '../articlesApi';
 import {FavouriteButton} from '../components/FavouriteButton';
-import {favouriteKey} from '../types';
-import {timeAgo} from '../utils';
+import {MoreFromSource} from '../components/MoreFromSource';
+import {FavouriteItem, favouriteKey} from '../types';
+import {authorLine, timeAgo, typeLabel, wasUpdated} from '../utils';
 import {Button} from '../../../shared/components/Button';
 import {FadeToDark} from '../../../shared/components/FadeToDark';
 import {Icon} from '../../../shared/components/Icon';
+import {InfoRow} from '../../../shared/components/InfoRow';
 import {ErrorView} from '../../../shared/components/StateViews';
+import {formatDateTime} from '../../../shared/format';
 import {colors, radius, sizes, spacing, typography} from '../../../shared/theme';
 import type {RootStackParamList} from '../../../navigation/types';
 
@@ -54,6 +57,9 @@ export function DetailsScreen({route, navigation}: Props) {
       }),
     );
   };
+
+  const openRelated = (item: FavouriteItem) =>
+    navigation.push('Details', {type: item.type, id: item.id});
 
   const share = async () => {
     if (!data) {
@@ -113,6 +119,19 @@ export function DetailsScreen({route, navigation}: Props) {
               <FadeToDark layers={10} strength={0.5} />
             </View>
             <View style={styles.sheet}>
+              <View style={styles.tags}>
+                <View style={styles.tag}>
+                  <Text style={styles.tagText}>{typeLabel(type)}</Text>
+                </View>
+                {!!data.featured && (
+                  <View style={[styles.tag, styles.tagFeatured]}>
+                    <Icon name="star" size={12} color={colors.accent} />
+                    <Text style={[styles.tagText, styles.tagFeaturedText]}>
+                      Featured
+                    </Text>
+                  </View>
+                )}
+              </View>
               <View style={styles.meta}>
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>{data.news_site}</Text>
@@ -125,6 +144,41 @@ export function DetailsScreen({route, navigation}: Props) {
               <Button
                 title="Read full article"
                 onPress={() => Linking.openURL(data.url)}
+              />
+
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>STORY DETAILS</Text>
+                <View style={styles.card}>
+                  <InfoRow icon="globe" label="Source" value={data.news_site} />
+                  {!!authorLine(data.authors, data.news_site) && (
+                    <InfoRow
+                      icon="edit-3"
+                      label="Author"
+                      value={authorLine(data.authors, data.news_site) ?? ''}
+                    />
+                  )}
+                  {!!formatDateTime(data.published_at) && (
+                    <InfoRow
+                      icon="calendar"
+                      label="Published"
+                      value={formatDateTime(data.published_at) ?? ''}
+                    />
+                  )}
+                  {wasUpdated(data.published_at, data.updated_at) && (
+                    <InfoRow
+                      icon="refresh-cw"
+                      label="Updated"
+                      value={formatDateTime(data.updated_at) ?? ''}
+                    />
+                  )}
+                </View>
+              </View>
+
+              <MoreFromSource
+                type={type}
+                site={data.news_site}
+                excludeId={data.id}
+                onOpen={openRelated}
               />
             </View>
           </Animated.ScrollView>
@@ -206,5 +260,27 @@ const styles = StyleSheet.create({
   badgeText: {...typography.caption, color: colors.accent},
   time: {...typography.caption, color: colors.textSecondary},
   title: {...typography.title, fontSize: 24, color: colors.textPrimary},
-  summary: {...typography.body, color: colors.textSecondary},
+  summary: {...typography.reading, color: colors.textPrimary},
+  tags: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
+  tag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  tagText: {...typography.caption, color: colors.textSecondary},
+  tagFeatured: {borderColor: colors.accent, backgroundColor: colors.accentSoft},
+  tagFeaturedText: {color: colors.accent},
+  section: {gap: spacing.md},
+  sectionTitle: {...typography.caption, color: colors.accent, letterSpacing: 1},
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    padding: spacing.xl,
+    gap: spacing.lg,
+  },
 });
