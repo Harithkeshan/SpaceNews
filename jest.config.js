@@ -1,8 +1,11 @@
 module.exports = {
   preset: '@react-native/jest-preset',
   setupFiles: ['<rootDir>/jest.setup.js'],
-  // Redux packages ship ESM builds; let Babel transform them for Jest.
+  // The first run after installing a package converts it, which can be slow.
+  testTimeout: 20000,
+  // Redux packages and the HTML parser behind linkedom (used for the full
+  // story text) ship ESM builds; let Babel transform them for Jest.
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@reduxjs/toolkit|immer|react-redux|redux|redux-thunk|reselect)/)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@reduxjs/toolkit|immer|react-redux|redux|redux-thunk|reselect|linkedom|css-select|boolbase|css-what|domhandler|domelementtype|domutils|dom-serializer|entities|nth-check|cssomnom|html-escaper|htmlparser2|uhyphen)/)',
   ],
 };
