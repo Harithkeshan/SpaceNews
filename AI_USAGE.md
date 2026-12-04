@@ -34,7 +34,7 @@ When I opened a story I only got about ten lines, the same short text as the car
 
 It said the news API only gives a short summary. It added tags, a story details card and more stories from the same source. The page was longer, but the article part was still tiny. I sent a screenshot and said "I don't see a big difference from the card".
 
-Then it offered an in-app browser and I said yes. When I saw it, it only loaded the publisher's website inside my app. That was not what I meant. I told it "I want the content shown bigger in the page, not to download their page". I had already explained this twice, so I was a bit annoyed.
+Then it offered an in-app browser and I agreed. Once I saw it working, I realised it only loaded the publisher's website inside the app, which was not what I had asked for. I explained again that I wanted the article content shown in the app's own page, not a copy of the publisher's page, because reading the article is the main purpose of opening a story. This was my third time describing the same need, so I was more specific about the result I expected.
 
 At first the AI did not want to copy article text, because of copyright and because it can break. I said this was the main point of opening a card. So it tested the idea on 40 real stories first, and it worked for 29 of them. After that it built it. The app now reads the story's page and shows only the article text in my own page, and it hides the short summary once the text has loaded. Some sites block apps, and for those the AI decided not to work around the block. The page shows a message and a button for the original page, which opens in the in-app browser.
 
