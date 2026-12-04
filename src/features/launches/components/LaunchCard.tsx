@@ -11,7 +11,9 @@ import {colors, radius, sizes, spacing, typography} from '../../../shared/theme'
 function Tile({value, label}: {value: string; label: string}) {
   return (
     <View style={styles.tile}>
-      <Text style={styles.tileNumber}>{value}</Text>
+      <Text style={styles.tileNumber} testID={`launch-${label.toLowerCase()}`}>
+        {value}
+      </Text>
       <Text style={styles.tileLabel}>{label}</Text>
     </View>
   );
