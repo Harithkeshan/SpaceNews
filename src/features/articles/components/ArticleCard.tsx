@@ -1,7 +1,7 @@
 import React from 'react';
 import {Image, StyleSheet, Text, View} from 'react-native';
 import {FavouriteButton} from './FavouriteButton';
-import {timeAgo} from '../utils';
+import {cleanSummary, timeAgo} from '../utils';
 import {FavouriteItem, favouriteKey} from '../types';
 import {FadeInUp} from '../../../shared/components/FadeInUp';
 import {PressableScale} from '../../../shared/components/PressableScale';
@@ -29,6 +29,7 @@ export const ArticleCard = React.memo(function ArticleCardView({
   onToggleFavourite,
   index,
 }: Props) {
+  const summary = cleanSummary(item.summary);
   return (
     <FadeInUp id={favouriteKey(item.type, item.id)} index={index}>
       <PressableScale
@@ -38,9 +39,18 @@ export const ArticleCard = React.memo(function ArticleCardView({
       >
         <Image source={{uri: item.image_url}} style={styles.thumb} />
         <View style={styles.body}>
-          <Text style={styles.title} numberOfLines={3}>
+          <Text style={styles.title} numberOfLines={2}>
             {item.title}
           </Text>
+          {!!summary && (
+            <Text
+              style={styles.summary}
+              numberOfLines={2}
+              testID={`card-summary-${item.id}`}
+            >
+              {summary}
+            </Text>
+          )}
           <View style={styles.meta}>
             <View style={styles.badge}>
               <Text style={styles.badgeText} numberOfLines={1}>
@@ -72,8 +82,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.input,
     backgroundColor: colors.surfaceAlt,
   },
-  body: {flex: 1, gap: spacing.sm},
+  body: {flex: 1, gap: spacing.xs},
   title: {...typography.cardTitle, color: colors.textPrimary},
+  summary: {...typography.small, color: colors.textSecondary},
   meta: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
   badge: {
     backgroundColor: colors.accentSoft,

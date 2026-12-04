@@ -1,4 +1,4 @@
-import {mergeUnique, timeAgo} from '../src/features/articles/utils';
+import {cleanSummary, mergeUnique, timeAgo} from '../src/features/articles/utils';
 import type {Article} from '../src/features/articles/types';
 
 const make = (id: number): Article => ({
@@ -31,5 +31,19 @@ describe('mergeUnique (infinite scroll without duplicates)', () => {
   it('drops items that are already in the list', () => {
     const merged = mergeUnique([make(1), make(2)], [make(2), make(3), make(3)]);
     expect(merged.map(a => a.id)).toEqual([1, 2, 3]);
+  });
+});
+
+describe('cleanSummary', () => {
+  it('turns line breaks and repeated spaces into single spaces', () => {
+    expect(cleanSummary('  A   long\n\nsummary \t here  ')).toBe(
+      'A long summary here',
+    );
+  });
+
+  it('gives an empty string for missing or blank text', () => {
+    expect(cleanSummary(undefined)).toBe('');
+    expect(cleanSummary(null)).toBe('');
+    expect(cleanSummary('   \n ')).toBe('');
   });
 });
