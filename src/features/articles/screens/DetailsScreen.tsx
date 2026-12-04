@@ -13,10 +13,10 @@ import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {toggleFavourite} from '../../favourites/favouritesSlice';
 import {useGetDetailQuery} from '../articlesApi';
 import {FavouriteButton} from '../components/FavouriteButton';
+import {FullStory} from '../components/FullStory';
 import {MoreFromSource} from '../components/MoreFromSource';
 import {FavouriteItem, favouriteKey} from '../types';
 import {authorLine, timeAgo, typeLabel, wasUpdated} from '../utils';
-import {Button} from '../../../shared/components/Button';
 import {FadeToDark} from '../../../shared/components/FadeToDark';
 import {Icon} from '../../../shared/components/Icon';
 import {InfoRow} from '../../../shared/components/InfoRow';
@@ -143,9 +143,10 @@ export function DetailsScreen({route, navigation}: Props) {
               </View>
               <Text style={styles.title}>{data.title}</Text>
               <Text style={styles.summary}>{data.summary}</Text>
-              <Button
-                title="Read full article"
-                onPress={() =>
+              <FullStory
+                url={data.url}
+                summary={data.summary}
+                onOpenOriginal={() =>
                   navigation.navigate('Reader', {
                     url: data.url,
                     title: data.news_site,
