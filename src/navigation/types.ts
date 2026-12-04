@@ -5,6 +5,7 @@ export type RootStackParamList = {
   Register: undefined;
   Tabs: undefined;
   Details: {type: ContentType; id: number};
+  Reader: {url: string; title: string};
 };
 
 export type TabParamList = {
