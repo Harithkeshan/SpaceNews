@@ -27,6 +27,7 @@ import {RecentlySaved} from '../components/RecentlySaved';
 import {Button} from '../../../shared/components/Button';
 import {FadeInUp} from '../../../shared/components/FadeInUp';
 import {Icon} from '../../../shared/components/Icon';
+import {InfoRow} from '../../../shared/components/InfoRow';
 import {Starfield} from '../../../shared/components/Starfield';
 import {colors, radius, spacing, typography} from '../../../shared/theme';
 import type {RootStackParamList, TabParamList} from '../../../navigation/types';
@@ -83,18 +84,6 @@ function TypeBar({counts, total}: {counts: Record<ContentType, number>; total: n
             </Text>
           </View>
         ))}
-      </View>
-    </View>
-  );
-}
-
-function InfoRow({icon, label, value}: {icon: IconName; label: string; value: string}) {
-  return (
-    <View style={styles.row}>
-      <Icon name={icon} size={20} color={colors.accent} />
-      <View style={styles.rowText}>
-        <Text style={styles.rowLabel}>{label}</Text>
-        <Text style={styles.rowValue}>{value}</Text>
       </View>
     </View>
   );
@@ -211,8 +200,4 @@ const styles = StyleSheet.create({
   legendItem: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
   dot: {width: 8, height: 8, borderRadius: radius.pill},
   legendText: {...typography.caption, color: colors.textSecondary},
-  row: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
-  rowText: {flex: 1},
-  rowLabel: {...typography.caption, color: colors.textSecondary},
-  rowValue: {...typography.body, color: colors.textPrimary},
 });
