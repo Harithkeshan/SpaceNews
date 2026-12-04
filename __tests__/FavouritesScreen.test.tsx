@@ -80,6 +80,18 @@ describe('FavouritesScreen', () => {
     expect(store.getState().favourites.items).toEqual({});
   });
 
+  it('does not build a new list on every state change, which would redraw it for nothing', () => {
+    // Redux warns when a selector gives a different result for the same state.
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    renderWithProviders(<FavouritesScreen />, {store: withFavourites(saved(1), saved(2))});
+
+    const selectorWarnings = warn.mock.calls.filter(([message]) =>
+      String(message).includes('different result'),
+    );
+    expect(selectorWarnings).toHaveLength(0);
+    warn.mockRestore();
+  });
+
   it('keeps a blog and an article with the same id apart', () => {
     const {store} = renderWithProviders(<FavouritesScreen />, {
       store: withFavourites(saved(5, 'articles'), {...saved(5, 'blogs'), title: 'Blog five'}),

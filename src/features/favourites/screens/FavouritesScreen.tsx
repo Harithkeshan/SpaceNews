@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useMemo} from 'react';
 import {FlatList, StyleSheet, Text} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useIsFocused, useNavigation} from '@react-navigation/native';
@@ -16,7 +16,11 @@ export function FavouritesScreen() {
   const focused = useIsFocused();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const items = useAppSelector(s => Object.values(s.favourites.items));
+  // Select the stored object itself, which only changes when a favourite does,
+  // and build the list from it. A selector that returned a new array every time
+  // would redraw this screen on every state change.
+  const saved = useAppSelector(s => s.favourites.items);
+  const items = useMemo(() => Object.values(saved), [saved]);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
