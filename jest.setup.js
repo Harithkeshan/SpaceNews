@@ -15,3 +15,9 @@ jest.mock('@react-native-vector-icons/feather', () => {
   const {Text} = require('react-native');
   return {Feather: ({name}) => <Text>{name}</Text>};
 });
+// The real WebView is native code. A plain View stands in for every test that
+// does not need to look inside it (the reader's own test brings its own).
+jest.mock('react-native-webview', () => {
+  const {View} = require('react-native');
+  return {__esModule: true, WebView: View, default: View};
+});
