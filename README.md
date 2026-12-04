@@ -15,7 +15,7 @@ Sign in, scroll an endless feed of Spaceflight News stories, read each story in 
 |---|---|---|
 | ![Details](docs/screenshots/04-details.png) | ![Favourites](docs/screenshots/05-favourites.png) | ![Profile](docs/screenshots/06-profile.png) |
 
-_Taken on a Redmi Note 12 running Android 13._
+_Taken on a Redmi Note 12 Pro running Android 13._
 
 ## Features
 - **Sign up and log in** with validation (react-hook-form + zod). The token is kept in the secure Keychain/Keystore. Accounts created in the app work straight away (see [Known limitations](#known-limitations)). Log out clears the session.
@@ -155,7 +155,7 @@ _To be written by the author, in their own words._
 - **New accounts exist only on the phone where they were created.** DummyJSON accepts `POST /users/add` but does not keep the user, so the app also saves the account on the device (in the Keychain, with a salted hash of the password). It will not work on another phone. The session token of such an account is made by the app, not by a server. Creating an account with the same username as a demo user (for example `emilys`) hides that demo login on that phone.
 - **The next-launch API allows about 15 requests an hour,** so the answer is kept for ten minutes. If the limit is reached, the card says it could not load and offers a retry.
 - **Full story text works for about 7 in 10 stories.** Sites that block apps show an explanation and the original page instead.
-- **Android only.** It was built and tested on one phone (Redmi Note 12, Android 13). Other screen sizes and iOS were not tested, and the font files are only set up for Android.
+- **Android only.** It was built and tested on one phone (Redmi Note 12 Pro, Android 13). Other screen sizes and iOS were not tested, and the font files are only set up for Android.
 - The release APK is signed with the debug key.
 - The app is dark only. Favourites show offline, but opening a story needs the internet.
 

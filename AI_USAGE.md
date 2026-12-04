@@ -21,7 +21,7 @@ Claude (by Anthropic), used through Claude Code inside VS Code. It could read th
 - I chose to finish the bonus with component tests instead of a dark mode toggle or Reanimated.
 
 ## What I checked myself
-- I ran every version on my own Android phone (a Redmi Note 12), first over USB and later as a release app that works without the computer. I logged in, scrolled the feed, opened stories, saved favourites and made my own account.
+- I ran every version on my own Android phone (a Redmi Note 12 Pro), first over USB and later as a release app that works without the computer. I logged in, browsed the feed and opened stories.
 - When something looked wrong I told the AI, usually with a screenshot from my phone.
 - I decided when things went to GitHub. The AI asked before each push and merge, and I said yes or no myself.
 - I checked the app against the assignment PDF and had the AI list what was still missing, and then we fixed those things first.
