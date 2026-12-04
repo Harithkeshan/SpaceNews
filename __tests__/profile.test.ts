@@ -4,6 +4,10 @@ import {
   fullName,
   initialOf,
   memberSince,
+  recentFavourites,
+  sourceCount,
+  topSource,
+  daysInOrbit,
 } from '../src/features/auth/profile';
 import type {FavouriteItem} from '../src/features/articles/types';
 
@@ -53,5 +57,59 @@ describe('profile helpers', () => {
     };
     expect(countByType(items)).toEqual({articles: 2, blogs: 1, reports: 0});
     expect(countByType({})).toEqual({articles: 0, blogs: 0, reports: 0});
+  });
+});
+
+describe('favourite insights', () => {
+  const fav = (id: number, site: string): FavouriteItem => ({...item(id, 'articles'), news_site: site});
+  const items = {
+    'articles:1': fav(1, 'NASA'),
+    'articles:2': fav(2, 'ESA'),
+    'articles:3': fav(3, 'ESA'),
+    'articles:4': fav(4, 'NASA'),
+    'articles:5': fav(5, 'ESA'),
+  };
+
+  it('counts the different sources', () => {
+    expect(sourceCount(items)).toBe(2);
+    expect(sourceCount({})).toBe(0);
+  });
+
+  it('finds the most saved source', () => {
+    expect(topSource(items)).toBe('ESA');
+    expect(topSource({})).toBeNull();
+  });
+
+  it('lets the first source to reach the top count win a tie', () => {
+    const tie = {'articles:1': fav(1, 'NASA'), 'articles:2': fav(2, 'ESA')};
+    expect(topSource(tie)).toBe('NASA');
+  });
+
+  it('lists the newest saved stories first and respects the limit', () => {
+    expect(recentFavourites(items, 3).map(i => i.id)).toEqual([5, 4, 3]);
+    expect(recentFavourites({}, 3)).toEqual([]);
+  });
+});
+
+describe('days in orbit', () => {
+  const created = '2026-12-01T10:00:00.000Z';
+  const at = (iso: string) => Date.parse(iso);
+
+  it('counts the sign-up day as day 1', () => {
+    expect(daysInOrbit(created, at('2026-12-01T23:00:00.000Z'))).toBe(1);
+  });
+
+  it('adds one per full day', () => {
+    expect(daysInOrbit(created, at('2026-12-02T10:00:00.000Z'))).toBe(2);
+    expect(daysInOrbit(created, at('2026-12-04T09:00:00.000Z'))).toBe(3);
+  });
+
+  it('never goes below day 1, even if the clock is behind', () => {
+    expect(daysInOrbit(created, at('2026-11-30T00:00:00.000Z'))).toBe(1);
+  });
+
+  it('is null when the date is missing or not valid', () => {
+    expect(daysInOrbit(undefined)).toBeNull();
+    expect(daysInOrbit('not a date')).toBeNull();
   });
 });

@@ -36,3 +36,40 @@ export function countByType(
   });
   return counts;
 }
+
+export const sourceCount = (items: Record<string, FavouriteItem>): number =>
+  new Set(Object.values(items).map(i => i.news_site)).size;
+
+// The news site saved most often; the first to reach the top count wins a tie.
+export function topSource(items: Record<string, FavouriteItem>): string | null {
+  const counts = new Map<string, number>();
+  let best: string | null = null;
+  Object.values(items).forEach(item => {
+    const n = (counts.get(item.news_site) ?? 0) + 1;
+    counts.set(item.news_site, n);
+    if (best === null || n > (counts.get(best) ?? 0)) {
+      best = item.news_site;
+    }
+  });
+  return best;
+}
+
+// Most recently saved first. Favourites are stored in the order they were added.
+export const recentFavourites = (
+  items: Record<string, FavouriteItem>,
+  limit = 6,
+): FavouriteItem[] => Object.values(items).slice(-limit).reverse();
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Day 1 is the day the account was created. Null when the date is unknown.
+export function daysInOrbit(createdAt?: string, nowMs = Date.now()): number | null {
+  if (!createdAt) {
+    return null;
+  }
+  const created = Date.parse(createdAt);
+  if (Number.isNaN(created)) {
+    return null;
+  }
+  return Math.max(1, Math.floor((nowMs - created) / DAY_MS) + 1);
+}

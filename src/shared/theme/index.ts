@@ -5,6 +5,7 @@ export const colors = {
   surfaceAlt: '#1C2540',
   accent: '#FF7A45',
   accentSoft: '#FF7A4526',
+  accentGlow: '#FF7A4512',
   onAccent: '#0B1020',
   textPrimary: '#F4F6FB',
   textSecondary: '#9AA4BF',
