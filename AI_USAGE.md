@@ -21,7 +21,26 @@ Claude (by Anthropic), used through Claude Code inside VS Code. It could read th
 - I chose to finish the bonus with component tests instead of a dark mode toggle or Reanimated.
 
 ## What I checked myself
-_To be written by the author._
+- I ran every version on my own Android phone (a Redmi Note 12), first over USB and later as a release app that works without the computer. I logged in, scrolled the feed, opened stories, saved favourites and made my own account.
+- When something looked wrong I told the AI, usually with a screenshot from my phone.
+- I decided when things went to GitHub. The AI asked before each push and merge, and I said yes or no myself.
+- I checked the app against the assignment PDF and had the AI list what was still missing, and then we fixed those things first.
+- I asked who would show as the author of the commits. I chose to have the AI's name taken out of them, so they show me, because I am responsible for the code. This file is where the AI help is written down.
 
 ## Where I corrected or changed its output, and why
-_To be written by the author._
+
+### 1. The Details page had too little to read
+When I opened a story I only got about ten lines, the same short text as the card, and then a button to read the full article. I told the AI I needed more content on that page, because reading more is the whole reason to tap a card.
+
+It said the news API only gives a short summary. It added tags, a story details card and more stories from the same source. The page was longer, but the article part was still tiny. I sent a screenshot and said "I don't see a big difference from the card".
+
+Then it offered an in-app browser and I said yes. When I saw it, it only loaded the publisher's website inside my app. That was not what I meant. I told it "I want the content shown bigger in the page, not to download their page". I had already explained this twice, so I was a bit annoyed.
+
+At first the AI did not want to copy article text, because of copyright and because it can break. I said this was the main point of opening a card. So it tested the idea on 40 real stories first, and it worked for 29 of them. After that it built it. The app now reads the story's page and shows only the article text in my own page, and it hides the short summary once the text has loaded. Some sites block apps, and for those the AI decided not to work around the block. The page shows a message and a button for the original page, which opens in the in-app browser.
+
+The screenshot I sent for this problem also showed two other things I had not mentioned: the bottom of the page was hidden behind the phone's navigation buttons, and the photo had stripes. The AI noticed both and fixed them.
+
+### 2. The Profile tab, the crew rank and the font
+The Profile tab only had my name and my username, so I told the AI it looked boring and asked it to do something. It redesigned it with a glowing avatar, some stats about my favourites, my recently saved stories, and a "crew rank" (Cadet, Pilot and so on) that you earn by saving stories. I did not like the crew rank. I told it to remove it, and it deleted the card and all the code and tests behind it.
+
+I also did not like the font. To me it looked like the default AI font. I asked for something beautiful that still matches the app. The AI made a picture comparing four fonts on the app's real colours, and I chose Chakra Petch.
