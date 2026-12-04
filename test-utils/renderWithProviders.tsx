@@ -19,7 +19,7 @@ type Preloaded = {
 
 // A real store like the app's, but fresh for every test and without the code
 // that saves favourites to the phone.
-export function makeStore(preloaded: Preloaded = {}) {
+function buildStore(preloaded: Preloaded) {
   return configureStore({
     reducer: {
       auth: authReducer,
@@ -41,7 +41,26 @@ export function makeStore(preloaded: Preloaded = {}) {
   });
 }
 
-export type TestStore = ReturnType<typeof makeStore>;
+export type TestStore = ReturnType<typeof buildStore>;
+
+// Every store a test creates. After each test their API caches are cleared,
+// which also stops the cache timers that would keep Jest from exiting.
+const created: TestStore[] = [];
+
+export function makeStore(preloaded: Preloaded = {}): TestStore {
+  const store = buildStore(preloaded);
+  created.push(store);
+  return store;
+}
+
+afterEach(() => {
+  created.forEach(store => {
+    store.dispatch(articlesApi.util.resetApiState());
+    store.dispatch(launchesApi.util.resetApiState());
+    store.dispatch(fullTextApi.util.resetApiState());
+  });
+  created.length = 0;
+});
 
 const METRICS = {
   frame: {x: 0, y: 0, width: 360, height: 780},

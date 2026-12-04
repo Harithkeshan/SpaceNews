@@ -1,6 +1,6 @@
 // A fake internet for tests: answers each request by matching its address.
 
-type Reply = {status?: number; body?: unknown};
+type Reply = {status?: number; body?: unknown; html?: string};
 type Handler = (url: URL) => Reply | Promise<Reply>;
 type Route = [RegExp, Handler];
 
@@ -21,7 +21,10 @@ export function fakeNetwork(routes: Route[]) {
     if (!route) {
       return new Response('{}', {status: 404});
     }
-    const {status = 200, body = {}} = await route[1](new URL(address));
+    const {status = 200, body = {}, html} = await route[1](new URL(address));
+    if (html !== undefined) {
+      return new Response(html, {status, headers: {'Content-Type': 'text/html'}});
+    }
     return new Response(JSON.stringify(body), {
       status,
       headers: {'Content-Type': 'application/json'},
