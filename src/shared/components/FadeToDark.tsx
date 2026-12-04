@@ -19,7 +19,7 @@ export function layerOpacity(layers: number, strength: number): number {
 // Darkens the bottom of whatever is behind it, like a gradient, without any
 // extra package. Each layer starts a little lower than the one before, so the
 // bottom is covered by every layer and the top by only the first.
-export function FadeToDark({layers = 14, strength = 0.95}: Props) {
+export function FadeToDark({layers = 28, strength = 0.95}: Props) {
   const alpha = layerOpacity(layers, strength);
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>

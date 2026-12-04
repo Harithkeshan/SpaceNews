@@ -114,9 +114,12 @@ export function DetailsScreen({route, navigation}: Props) {
               [{nativeEvent: {contentOffset: {y: scrollY}}}],
               {useNativeDriver: true},
             )}
-            contentContainerStyle={styles.scrollContent}>
+            contentContainerStyle={[
+              styles.scrollContent,
+              {paddingBottom: insets.bottom + spacing.xl},
+            ]}>
             <View style={styles.photoSpace}>
-              <FadeToDark layers={10} strength={0.5} />
+              <FadeToDark strength={0.5} />
             </View>
             <View style={styles.sheet}>
               <View style={styles.tags}>
