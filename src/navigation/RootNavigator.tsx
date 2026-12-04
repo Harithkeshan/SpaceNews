@@ -9,6 +9,7 @@ import {RegisterScreen} from '../features/auth/screens/RegisterScreen';
 import {ProfileScreen} from '../features/auth/screens/ProfileScreen';
 import {HomeScreen} from '../features/articles/screens/HomeScreen';
 import {DetailsScreen} from '../features/articles/screens/DetailsScreen';
+import {ReaderScreen} from '../features/articles/screens/ReaderScreen';
 import {FavouritesScreen} from '../features/favourites/screens/FavouritesScreen';
 import {Icon} from '../shared/components/Icon';
 import {Logo} from '../shared/components/Logo';
@@ -84,6 +85,7 @@ export function RootNavigator() {
           <>
             <Stack.Screen name="Tabs" component={MainTabs} />
             <Stack.Screen name="Details" component={DetailsScreen} />
+            <Stack.Screen name="Reader" component={ReaderScreen} />
           </>
         ) : (
           <>

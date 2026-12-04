@@ -1,7 +1,6 @@
 import React, {useRef} from 'react';
 import {
   Animated,
-  Linking,
   Pressable,
   Share,
   StyleSheet,
@@ -146,7 +145,12 @@ export function DetailsScreen({route, navigation}: Props) {
               <Text style={styles.summary}>{data.summary}</Text>
               <Button
                 title="Read full article"
-                onPress={() => Linking.openURL(data.url)}
+                onPress={() =>
+                  navigation.navigate('Reader', {
+                    url: data.url,
+                    title: data.news_site,
+                  })
+                }
               />
 
               <View style={styles.section}>
