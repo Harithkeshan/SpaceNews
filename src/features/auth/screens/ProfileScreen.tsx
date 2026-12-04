@@ -50,7 +50,9 @@ function SectionTitle({children}: {children: string}) {
 
 function Stat({icon, value, label}: {icon: IconName; value: string; label: string}) {
   return (
-    <View style={styles.stat}>
+    <View
+      style={styles.stat}
+      testID={`stat-${label.toLowerCase().replace(/\s+/g, '-')}`}>
       <Icon name={icon} size={18} color={colors.accent} />
       <Text style={styles.statValue} numberOfLines={1}>
         {value}
