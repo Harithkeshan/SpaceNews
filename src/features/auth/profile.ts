@@ -37,46 +37,6 @@ export function countByType(
   return counts;
 }
 
-// Crew ranks, earned by saving stories.
-export const RANKS = [
-  {name: 'Cadet', min: 0},
-  {name: 'Pilot', min: 3},
-  {name: 'Navigator', min: 8},
-  {name: 'Commander', min: 15},
-  {name: 'Flight Director', min: 30},
-] as const;
-
-export type RankInfo = {
-  name: string;
-  /** Name of the next rank, or null at the top. */
-  next: string | null;
-  /** 0 to 1: how far through the current rank. */
-  progress: number;
-  /** Stories still to save for the next rank. */
-  remaining: number;
-};
-
-export function rankFor(saved: number): RankInfo {
-  const count = Math.max(0, saved);
-  let index = 0;
-  RANKS.forEach((rank, i) => {
-    if (count >= rank.min) {
-      index = i;
-    }
-  });
-  const current = RANKS[index];
-  const next = RANKS[index + 1];
-  if (!next) {
-    return {name: current.name, next: null, progress: 1, remaining: 0};
-  }
-  return {
-    name: current.name,
-    next: next.name,
-    progress: (count - current.min) / (next.min - current.min),
-    remaining: next.min - count,
-  };
-}
-
 export const sourceCount = (items: Record<string, FavouriteItem>): number =>
   new Set(Object.values(items).map(i => i.news_site)).size;
 

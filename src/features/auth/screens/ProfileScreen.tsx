@@ -23,7 +23,6 @@ import {
   topSource,
 } from '../profile';
 import {OrbitAvatar} from '../components/OrbitAvatar';
-import {RankCard} from '../components/RankCard';
 import {RecentlySaved} from '../components/RecentlySaved';
 import {Button} from '../../../shared/components/Button';
 import {FadeInUp} from '../../../shared/components/FadeInUp';
@@ -135,11 +134,7 @@ export function ProfileScreen() {
           </View>
         </FadeInUp>
 
-        <FadeInUp id="profile:rank" index={1}>
-          <RankCard saved={total} />
-        </FadeInUp>
-
-        <FadeInUp id="profile:stats" index={2}>
+        <FadeInUp id="profile:stats" index={1}>
           <View style={styles.card}>
             <View style={styles.stats}>
               <Stat icon="heart" value={String(total)} label="Saved" />
@@ -150,14 +145,14 @@ export function ProfileScreen() {
           </View>
         </FadeInUp>
 
-        <FadeInUp id="profile:recent" index={3}>
+        <FadeInUp id="profile:recent" index={2}>
           <View style={styles.section}>
             <SectionTitle>RECENTLY SAVED</SectionTitle>
             <RecentlySaved items={recent} onOpen={open} />
           </View>
         </FadeInUp>
 
-        <FadeInUp id="profile:account" index={4}>
+        <FadeInUp id="profile:account" index={3}>
           <View style={styles.section}>
             <SectionTitle>ACCOUNT</SectionTitle>
             <View style={styles.card}>

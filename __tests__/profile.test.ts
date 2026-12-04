@@ -4,7 +4,6 @@ import {
   fullName,
   initialOf,
   memberSince,
-  rankFor,
   recentFavourites,
   sourceCount,
   topSource,
@@ -58,35 +57,6 @@ describe('profile helpers', () => {
     };
     expect(countByType(items)).toEqual({articles: 2, blogs: 1, reports: 0});
     expect(countByType({})).toEqual({articles: 0, blogs: 0, reports: 0});
-  });
-});
-
-describe('crew rank', () => {
-  it('starts as a Cadet with progress towards Pilot', () => {
-    expect(rankFor(0)).toEqual({name: 'Cadet', next: 'Pilot', progress: 0, remaining: 3});
-    expect(rankFor(1).remaining).toBe(2);
-    expect(rankFor(1).progress).toBeCloseTo(1 / 3);
-  });
-
-  it('moves up exactly at each threshold', () => {
-    expect(rankFor(2).name).toBe('Cadet');
-    expect(rankFor(3).name).toBe('Pilot');
-    expect(rankFor(8).name).toBe('Navigator');
-    expect(rankFor(15).name).toBe('Commander');
-    expect(rankFor(30).name).toBe('Flight Director');
-  });
-
-  it('shows full progress and no next rank at the top', () => {
-    expect(rankFor(99)).toEqual({
-      name: 'Flight Director',
-      next: null,
-      progress: 1,
-      remaining: 0,
-    });
-  });
-
-  it('treats a negative count as zero', () => {
-    expect(rankFor(-4).name).toBe('Cadet');
   });
 });
 
