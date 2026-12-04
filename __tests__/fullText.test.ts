@@ -150,6 +150,26 @@ describe('dropLeadDuplicate', () => {
     expect(dropLeadDuplicate(blocks, 'Short')).toEqual(blocks);
   });
 
+  it('finds the repeated paragraph even when a heading comes first', () => {
+    const summary = 'A low-pressure system intensified over record-warm coastal waters and delivered extreme rainfall to coastal regions.';
+    const withHeading: StoryBlock[] = [
+      {kind: 'heading', text: 'Storm soaks the coast'},
+      blocks[0],
+      blocks[1],
+    ];
+    expect(dropLeadDuplicate(withHeading, summary)).toEqual([withHeading[0], blocks[1]]);
+  });
+
+  it('only removes one paragraph and only near the start', () => {
+    const far: StoryBlock[] = [
+      {kind: 'heading', text: 'One'},
+      {kind: 'heading', text: 'Two'},
+      {kind: 'heading', text: 'Three'},
+      blocks[0],
+    ];
+    expect(dropLeadDuplicate(far, blocks[0].text)).toEqual(far);
+  });
+
   it('keeps a first block that is a heading', () => {
     const withHeading: StoryBlock[] = [{kind: 'heading', text: blocks[0].text}, blocks[1]];
     expect(dropLeadDuplicate(withHeading, blocks[0].text)).toEqual(withHeading);

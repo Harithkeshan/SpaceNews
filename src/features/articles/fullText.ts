@@ -140,17 +140,21 @@ const normalise = (text: string): string =>
   text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 // Many stories start with the same sentences as the API summary, which the
-// page already shows. Drop that first paragraph so it is not read twice.
+// page already shows. Drop that first paragraph so it is not read twice. A
+// heading or dateline may come first, so the first few blocks are checked.
 export function dropLeadDuplicate(
   blocks: StoryBlock[],
   summary: string,
 ): StoryBlock[] {
   const lead = normalise(summary).slice(0, 80);
-  const first = blocks[0];
-  if (!first || first.kind !== 'paragraph' || lead.length < 20) {
+  if (lead.length < 20) {
     return blocks;
   }
-  const start = normalise(first.text);
+  const index = blocks.slice(0, 3).findIndex(b => b.kind === 'paragraph');
+  if (index === -1) {
+    return blocks;
+  }
+  const start = normalise(blocks[index].text);
   const overlap = start.startsWith(lead) || lead.startsWith(start.slice(0, 80));
-  return overlap ? blocks.slice(1) : blocks;
+  return overlap ? blocks.filter((_, i) => i !== index) : blocks;
 }
