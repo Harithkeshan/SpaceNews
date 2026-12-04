@@ -39,3 +39,9 @@ export function mergeUnique(existing: Article[], incoming: Article[]): Article[]
   });
   return [...existing, ...fresh];
 }
+
+// Makes an API summary safe to show in a card: line breaks and repeated
+// spaces become single spaces, and missing text becomes an empty string.
+export function cleanSummary(text?: string | null): string {
+  return (text ?? '').replace(/\s+/g, ' ').trim();
+}
