@@ -1,7 +1,7 @@
-import React, {useMemo} from 'react';
+import React from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import {useGetFullStoryQuery, FullTextFailure} from '../fullTextApi';
-import {StoryBlock, dropLeadDuplicate, readingMinutes} from '../fullText';
+import {StoryBlock, readingMinutes} from '../fullText';
 import {hostOf} from '../reader';
 import {Button} from '../../../shared/components/Button';
 import {Icon} from '../../../shared/components/Icon';
@@ -10,8 +10,6 @@ import {colors, radius, spacing, typography} from '../../../shared/theme';
 type Props = {
   /** The story's address on the publisher's website. */
   url: string;
-  /** The API summary, so the same opening is not shown twice. */
-  summary: string;
   /** Opens the original page in the in-app browser. */
   onOpenOriginal: () => void;
 };
@@ -63,13 +61,9 @@ function Skeleton() {
 
 // The story's text, read from the publisher's page, shown in the app's own
 // design. When that is not possible it says why and offers the original page.
-export function FullStory({url, summary, onOpenOriginal}: Props) {
+export function FullStory({url, onOpenOriginal}: Props) {
   const {data, error, isLoading, refetch} = useGetFullStoryQuery(url);
   const host = hostOf(url) ?? 'The publisher';
-  const blocks = useMemo(
-    () => (data ? dropLeadDuplicate(data.blocks, summary) : []),
-    [data, summary],
-  );
 
   if (isLoading) {
     return <Skeleton />;
@@ -98,7 +92,7 @@ export function FullStory({url, summary, onOpenOriginal}: Props) {
         <Text style={styles.kicker}>FULL STORY</Text>
         <Text style={styles.meta}>{readingMinutes(data.words)} min read</Text>
       </View>
-      {blocks.map((block, i) => (
+      {data.blocks.map((block, i) => (
         <Block key={i} block={block} />
       ))}
       <View style={styles.footer}>

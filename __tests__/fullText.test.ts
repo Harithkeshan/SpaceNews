@@ -1,12 +1,10 @@
 import {
   MIN_WORDS,
   countWords,
-  dropLeadDuplicate,
   extractStory,
   htmlToBlocks,
   isBoilerplate,
   readingMinutes,
-  type StoryBlock,
 } from '../src/features/articles/fullText';
 
 const SENTENCE =
@@ -127,52 +125,6 @@ describe('isBoilerplate', () => {
     expect(isBoilerplate('Subscribe')).toBe(true);
     expect(isBoilerplate('Share prices of space companies rose sharply after the launch announcement today.')).toBe(false);
     expect(isBoilerplate('The rocket lifted off')).toBe(false);
-  });
-});
-
-describe('dropLeadDuplicate', () => {
-  const blocks: StoryBlock[] = [
-    {kind: 'paragraph', text: 'A low-pressure system intensified over record-warm coastal waters and delivered extreme rainfall.'},
-    {kind: 'paragraph', text: 'Forecasters expect more rain tomorrow.'},
-  ];
-
-  it('removes the first paragraph when it repeats the summary', () => {
-    const summary = 'A low-pressure system intensified over record-warm coastal waters and delivered extreme rainfall to coastal regions.';
-    expect(dropLeadDuplicate(blocks, summary)).toEqual([blocks[1]]);
-  });
-
-  it('keeps everything when the first paragraph is different', () => {
-    expect(dropLeadDuplicate(blocks, 'A completely different summary about a rocket launch.')).toEqual(blocks);
-  });
-
-  it('keeps everything when the summary is empty or very short', () => {
-    expect(dropLeadDuplicate(blocks, '')).toEqual(blocks);
-    expect(dropLeadDuplicate(blocks, 'Short')).toEqual(blocks);
-  });
-
-  it('finds the repeated paragraph even when a heading comes first', () => {
-    const summary = 'A low-pressure system intensified over record-warm coastal waters and delivered extreme rainfall to coastal regions.';
-    const withHeading: StoryBlock[] = [
-      {kind: 'heading', text: 'Storm soaks the coast'},
-      blocks[0],
-      blocks[1],
-    ];
-    expect(dropLeadDuplicate(withHeading, summary)).toEqual([withHeading[0], blocks[1]]);
-  });
-
-  it('only removes one paragraph and only near the start', () => {
-    const far: StoryBlock[] = [
-      {kind: 'heading', text: 'One'},
-      {kind: 'heading', text: 'Two'},
-      {kind: 'heading', text: 'Three'},
-      blocks[0],
-    ];
-    expect(dropLeadDuplicate(far, blocks[0].text)).toEqual(far);
-  });
-
-  it('keeps a first block that is a heading', () => {
-    const withHeading: StoryBlock[] = [{kind: 'heading', text: blocks[0].text}, blocks[1]];
-    expect(dropLeadDuplicate(withHeading, blocks[0].text)).toEqual(withHeading);
   });
 });
 

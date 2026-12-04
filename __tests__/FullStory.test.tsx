@@ -7,10 +7,9 @@ import {fullTextApi} from '../src/features/articles/fullTextApi';
 
 const SENTENCE =
   'The mission team confirmed that the spacecraft finished its manoeuvre and every instrument is healthy. ';
-const OPENING = `${SENTENCE.repeat(2)}Opening paragraph of the story.`;
 const HTML = `<!DOCTYPE html><html><head><title>Probe news</title></head><body>
   <article><h1>Probe completes flyby</h1>
-    <p>${OPENING}</p>
+    <p>${SENTENCE.repeat(3)}Opening paragraph of the story.</p>
     <h2>What happens next</h2>
     <p>${SENTENCE.repeat(5)}</p><p>${SENTENCE.repeat(5)}</p>
   </article></body></html>`;
@@ -39,7 +38,7 @@ const active: {
   store: {dispatch: (action: unknown) => unknown};
 }[] = [];
 
-async function render(summary = 'A different summary about something else.') {
+async function render() {
   const store = configureStore({
     reducer: {[fullTextApi.reducerPath]: fullTextApi.reducer},
     middleware: g => g().concat(fullTextApi.middleware),
@@ -49,7 +48,7 @@ async function render(summary = 'A different summary about something else.') {
   await act(() => {
     tree = ReactTestRenderer.create(
       <Provider store={store}>
-        <FullStory url={URL} summary={summary} onOpenOriginal={onOpenOriginal} />
+        <FullStory url={URL} onOpenOriginal={onOpenOriginal} />
       </Provider>,
     );
   });
@@ -82,14 +81,6 @@ describe('FullStory', () => {
     expect(text(tree)).toContain('What happens next');
     expect(text(tree)).toContain('min read');
     expect(text(tree)).toContain('Text from www.example.com');
-  });
-
-  it('does not repeat the opening paragraph when it is the same as the summary', async () => {
-    mockFetch(HTML);
-    const {tree} = await render(OPENING);
-    await settle();
-    expect(text(tree)).not.toContain('Opening paragraph of the story.');
-    expect(text(tree)).toContain('What happens next');
   });
 
   it('opens the original page from the button at the end of the story', async () => {

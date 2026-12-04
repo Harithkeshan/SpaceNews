@@ -12,6 +12,7 @@ import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useAppDispatch, useAppSelector} from '../../../app/hooks';
 import {toggleFavourite} from '../../favourites/favouritesSlice';
 import {useGetDetailQuery} from '../articlesApi';
+import {useGetFullStoryQuery} from '../fullTextApi';
 import {FavouriteButton} from '../components/FavouriteButton';
 import {FullStory} from '../components/FullStory';
 import {MoreFromSource} from '../components/MoreFromSource';
@@ -39,6 +40,9 @@ export function DetailsScreen({route, navigation}: Props) {
   const scrollY = useRef(new Animated.Value(0)).current;
   const isFav = useAppSelector(s => !!s.favourites.items[favouriteKey(type, id)]);
   const {data, isLoading, isError, refetch} = useGetDetailQuery({type, id});
+  // The same request FullStory makes, so it is shared and not sent twice.
+  // Once the full text is on screen, the short API summary is no longer needed.
+  const fullStory = useGetFullStoryQuery(data?.url ?? '', {skip: !data});
 
   const toggle = () => {
     if (!data) {
@@ -142,10 +146,9 @@ export function DetailsScreen({route, navigation}: Props) {
                 <Text style={styles.time}>{timeAgo(data.published_at)}</Text>
               </View>
               <Text style={styles.title}>{data.title}</Text>
-              <Text style={styles.summary}>{data.summary}</Text>
+              {!fullStory.data && <Text style={styles.summary}>{data.summary}</Text>}
               <FullStory
                 url={data.url}
-                summary={data.summary}
                 onOpenOriginal={() =>
                   navigation.navigate('Reader', {
                     url: data.url,
