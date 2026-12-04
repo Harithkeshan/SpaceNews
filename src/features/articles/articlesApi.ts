@@ -1,9 +1,10 @@
 import {createApi, fetchBaseQuery} from '@reduxjs/toolkit/query/react';
 import type {Article, ArticlePage, ContentType} from './types';
-import {PAGE_SIZE, mergeUnique} from './utils';
+import {PAGE_SIZE, RELATED_LIMIT, mergeUnique, pickRelated} from './utils';
 
 type ListArgs = {type: ContentType; offset: number};
 type DetailArgs = {type: ContentType; id: number};
+type SourceArgs = {type: ContentType; site: string; excludeId: number};
 
 export const articlesApi = createApi({
   reducerPath: 'articlesApi',
@@ -31,7 +32,16 @@ export const articlesApi = createApi({
     getDetail: builder.query<Article, DetailArgs>({
       query: ({type, id}) => `${type}/${id}/`,
     }),
+    // Newest stories from the same news site, for "More from ..." on Details.
+    // One extra is asked for because the story being read is dropped.
+    getMoreFromSource: builder.query<Article[], SourceArgs>({
+      query: ({type, site}) =>
+        `${type}/?limit=${RELATED_LIMIT + 1}&news_site=${encodeURIComponent(site)}&ordering=-published_at`,
+      transformResponse: (response: ArticlePage, _meta, {excludeId}) =>
+        pickRelated(response.results, excludeId, RELATED_LIMIT),
+    }),
   }),
 });
 
-export const {useGetListQuery, useGetDetailQuery} = articlesApi;
+export const {useGetListQuery, useGetDetailQuery, useGetMoreFromSourceQuery} =
+  articlesApi;
