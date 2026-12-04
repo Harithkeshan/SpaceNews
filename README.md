@@ -149,7 +149,26 @@ npx jest --coverage --collectCoverageFrom='src/**/*.{ts,tsx}'
 
 ## Key decisions
 
-_To be written by the author, in their own words._
+**1. RTK Query for the stories, thunks for login.**
+The stories, the story details and the next launch all come from an API, so I needed caching, loading and error states and a way to retry. RTK Query gives me all of that without writing it by hand. I used plain thunks only for login, sign up and logout, because those are actions and not data that should be cached. For the feed I keep one cache entry per kind of story (articles, blogs, reports) and merge each new page into it.
+
+**2. Infinite scroll without duplicates.**
+My twist is infinite scroll, and the main problem is the same story showing twice, for example when a new story is published and the pages shift. Every new page goes through `mergeUnique`, which drops any id that is already in the list. The first story is the big hero card and the list under it starts from the second story, so the hero is never repeated. Pull to refresh asks for offset 0, which replaces the whole list.
+
+**3. Details only gets `{type, id}`.**
+The brief says Details must receive an id and not the whole object. I also pass the type, because articles, blogs and reports each count their ids from 1, so an id alone could open the wrong story. Because Details loads its own data, it also works when it is opened from Favourites, from the Profile tab or from "More from this source".
+
+**4. The token goes in the Keychain, favourites go in AsyncStorage.**
+The login token is sensitive, so it is kept in the Android Keystore through react-native-keychain. Favourites are not secret, they only need to survive a restart, so AsyncStorage is enough. I save a small copy of each favourite (title, picture, source, date, summary), so the Favourites tab can draw itself straight away.
+
+**5. Accounts made in the app are saved on the phone.**
+I wanted to create an account and then log in with it. The demo server accepts the sign-up but forgets the user, so a new account could never log in, and that felt broken. Now the app also saves the account on the phone. The password is stored as a salted hash, never as plain text, and login checks the phone first and then asks DummyJSON. The price is that such an account only works on that one phone.
+
+**6. Reading the article inside the app.**
+The news API only gives about 300 characters, and I wanted to read the real story in the app, not just open a website. So the app reads the story's web page and shows only the article text, like the reader mode of a browser. It does not save the text, it always names the publisher and links to the original page. Some sites refuse apps. I tested 40 stories and 29 worked, and the app does not try to get around the sites that refuse. For those it explains what happened and opens the original page in the in-app reader.
+
+**7. Component tests with Testing Library for the bonus.**
+A dark mode toggle would mean making a whole second light theme for an app that is dark on purpose. The Reanimated option needs a big download and a native rebuild, and my internet data was low. Component tests did not change how the app looks, and they test the app the way a person uses it. They also found a real bug in the Favourites tab, which I then fixed.
 
 ## Known limitations
 - **New accounts exist only on the phone where they were created.** DummyJSON accepts `POST /users/add` but does not keep the user, so the app also saves the account on the device (in the Keychain, with a salted hash of the password). It will not work on another phone. The session token of such an account is made by the app, not by a server. Creating an account with the same username as a demo user (for example `emilys`) hides that demo login on that phone.
