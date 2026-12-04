@@ -1,6 +1,8 @@
 import type {Article, ContentType} from './types';
 
 export const PAGE_SIZE = 10;
+// How many "more from this source" stories Details shows.
+export const RELATED_LIMIT = 4;
 
 // "5 min ago", "2h ago", "3d ago", or a short date for older items.
 export function timeAgo(iso: string, now: Date = new Date()): string {
